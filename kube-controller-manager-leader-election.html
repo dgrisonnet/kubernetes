@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debugging no controller acting at all</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142;
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 800px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: 'Geist Mono', monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 800px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · kube-controller-manager metrics debugging</p>
+    <h1>Debugging no controller acting at all</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 800 1042" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="kube-controller-manager-leader-election-title kube-controller-manager-leader-election-desc">
+        <title id="kube-controller-manager-leader-election-title">Debugging no controller acting at all</title>
+        <desc id="kube-controller-manager-leader-election-desc">Checks lease ownership, leader restarts and slow-path renewals before suspecting a controller that never started.</desc>
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+        <path d="M220.0,122.0 V192.0" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M380.0,248.0 H440.0" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="393.5" y="228.0" width="33" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="410.0" y="237.0" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">NONE</text>
+        <path d="M220.0,304.0 V344.0" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="228.0" y="318.0" width="27" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="233.0" y="327.0" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.12em">YES</text>
+        <path d="M380.0,400.0 H440.0" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="396.5" y="380.0" width="27" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="410.0" y="389.0" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">YES</text>
+        <path d="M220.0,456.0 V496.0" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="228.0" y="470.0" width="22" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="233.0" y="479.0" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.12em">NO</text>
+        <path d="M380.0,552.0 H440.0" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="396.5" y="532.0" width="27" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="410.0" y="541.0" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">YES</text>
+        <path d="M220.0,608.0 V648.0" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="228.0" y="622.0" width="22" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="233.0" y="631.0" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.12em">NO</text>
+        <path d="M220.0,760.0 V824.0" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="228.0" y="786.0" width="39" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="233.0" y="795.0" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="start" letter-spacing="0.12em">TODAY</text>
+        <rect x="80.0" y="70.0" width="280" height="52" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="220.0" y="92.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">No controller acts at all</text>
+        <text x="220.0" y="108.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">every workqueue idle, objects ignored</text>
+        <polygon points="220.0,192.0 380.0,248.0 220.0,304.0 60.0,248.0" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="220.0" y="242.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Any instance holds the lease?</text>
+        <text x="220.0" y="258.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">sum(leader_election_master_status)</text>
+        <text x="220.0" y="272.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">name=&quot;kube-controller-manager&quot;</text>
+        <rect x="440.0" y="208.0" width="280" height="80" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="580.0" y="230.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">No leader elected</text>
+        <text x="580.0" y="246.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">candidates cannot write the Lease</text>
+        <text x="580.0" y="260.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">rest_client_requests_total{code} errors</text>
+        <text x="580.0" y="274.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubectl -n kube-system get lease</text>
+        <polygon points="220.0,344.0 380.0,400.0 220.0,456.0 60.0,400.0" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="220.0" y="394.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Leader process restarting?</text>
+        <text x="220.0" y="410.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">changes(process_start_time_seconds[1h])</text>
+        <rect x="440.0" y="368.0" width="280" height="64" rx="20" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="580.0" y="390.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Lease lost, process exits</text>
+        <text x="580.0" y="406.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">renew missed --leader-elect-renew-deadline</text>
+        <text x="580.0" y="420.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">→ workqueue-backlog flowchart (apiserver)</text>
+        <polygon points="220.0,496.0 380.0,552.0 220.0,608.0 60.0,552.0" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="220.0" y="546.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Renewals on the slow path?</text>
+        <text x="220.0" y="562.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">leader_election_slowpath_total</text>
+        <rect x="440.0" y="520.0" width="280" height="64" rx="20" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
+        <text x="580.0" y="542.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Renewals contended or failing</text>
+        <text x="580.0" y="558.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">fast-path lease update did not succeed</text>
+        <text x="580.0" y="572.0" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">GAP: no renew latency or failure count</text>
+        <rect x="460.0" y="514.0" width="72" height="12" rx="2" fill="#2d3142"/>
+        <text x="496.0" y="523.0" fill="#f5f5f5" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">METRIC GAP</text>
+        <polygon points="220.0,648.0 380.0,704.0 220.0,760.0 60.0,704.0" fill="#ffffff" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
+        <text x="220.0" y="698.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Controller started?</text>
+        <text x="220.0" y="714.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">running_managed_controllers</text>
+        <text x="220.0" y="728.0" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">GAP: only nodeipam reports it</text>
+        <rect x="68.0" y="660.0" width="72" height="12" rx="2" fill="#2d3142"/>
+        <text x="104.0" y="669.0" fill="#f5f5f5" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">METRIC GAP</text>
+        <rect x="80.0" y="824.0" width="280" height="64" rx="20" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
+        <text x="220.0" y="846.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Blocked at startup</text>
+        <text x="220.0" y="862.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">check --controllers and startup logs</text>
+        <text x="220.0" y="876.0" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">GAP: no informer HasSynced metric</text>
+        <rect x="100.0" y="818.0" width="72" height="12" rx="2" fill="#2d3142"/>
+        <text x="136.0" y="827.0" fill="#f5f5f5" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">METRIC GAP</text>
+        <line x1="40" y1="952" x2="760" y2="952" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="968" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND · SHAPE CARRIES TYPE</text>
+        <rect x="40" y="984" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="72" y="994" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Symptom / diagnosis (oval)</text>
+        <polygon points="216,990 228,984 240,990 228,996" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="252" y="994" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Metric check (diamond)</text>
+        <line x1="376" y1="992" x2="404" y2="992" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="412" y="994" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Most common cause</text>
+        <line x1="516" y1="992" x2="544" y2="992" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="552" y="994" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Branch</text>
+        <rect x="608" y="984" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
+        <text x="640" y="994" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Metric gap (dashed + tag)</text>
+        <text x="40" y="1014" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">Latency means histogram_quantile(0.99, rate(&lt;metric&gt;_bucket[5m])), per queue or label set.</text>
+        <text x="40" y="1028" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">leader_election_master_status is per instance (1 = holds the lease); summed over replicas it should be 1.</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

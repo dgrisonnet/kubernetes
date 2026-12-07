@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes metrics debugging flowcharts</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f5f5f5; --paper2:#ebebeb; --ink:#2d3142; --muted:#4f5d75; --rule:rgba(45,49,66,.14); --accent:#bf4520; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--paper); color:var(--ink); font-family:Geist, system-ui, sans-serif; }
+  body { display:grid; grid-template-columns:300px 1fr; }
+  .mono { font-family:"Geist Mono", ui-monospace, monospace; }
+  nav { border-right:1px solid var(--rule); overflow-y:auto; padding:24px 0 40px; }
+  nav h1 { font-family:"Instrument Serif", Georgia, serif; font-weight:400; font-size:26px; line-height:1.1; margin:0 24px 4px; }
+  nav h1 a { color:inherit; text-decoration:none; }
+  nav .hint { font-size:11px; color:var(--muted); margin:0 24px 16px; }
+  nav a { display:block; color:var(--ink); text-decoration:none; border-left:3px solid transparent; }
+  nav a:hover { background:var(--paper2); }
+  nav a.comp { padding:10px 24px 10px 21px; font-weight:600; font-size:14px; border-top:1px solid var(--rule); }
+  nav a.comp small { display:block; font-family:"Geist Mono", ui-monospace, monospace; font-weight:400; font-size:10.5px; color:var(--muted); margin-top:2px; }
+  nav a.comp.open { background:var(--paper2); }
+  nav a.comp.active { border-left-color:var(--accent); }
+  nav .charts { padding:2px 0 8px; }
+  nav .charts a { padding:5px 24px 5px 37px; font-size:13px; }
+  nav .charts a.active { border-left-color:var(--accent); background:var(--paper2); font-weight:600; }
+  main { display:grid; grid-template-rows:auto 1fr; min-width:0; min-height:0; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 24px; border-bottom:1px solid var(--rule); font-size:13px; }
+  header .crumbs { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header .crumbs a { color:var(--muted); text-decoration:none; }
+  header .crumbs a:hover { color:var(--ink); text-decoration:underline; }
+  header .crumbs b { font-weight:600; }
+  header .pos { font-size:11px; color:var(--muted); }
+  header a.btn, header button { font:inherit; font-size:12px; color:var(--ink); background:#fff; border:1px solid var(--rule); border-radius:6px; padding:4px 10px; text-decoration:none; cursor:pointer; }
+  header a.btn:hover, header button:hover { border-color:var(--ink); }
+  header button:disabled { opacity:.35; cursor:default; border-color:var(--rule); }
+  iframe { width:100%; height:100%; border:0; background:var(--paper); }
+  .overview { overflow:auto; padding:36px 40px 60px; }
+  .overview h2 { font-family:"Instrument Serif", Georgia, serif; font-weight:400; font-size:34px; letter-spacing:-.02em; margin:0 0 4px; }
+  .overview .sub { font-size:12px; color:var(--muted); margin:0 0 28px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; }
+  .card { display:flex; flex-direction:column; gap:8px; background:#fff; border:1px solid var(--rule); border-radius:6px; padding:16px 18px; color:var(--ink); text-decoration:none; }
+  .card:hover { border-color:var(--ink); }
+  .card .t { font-weight:600; font-size:15px; }
+  .card .d { font-size:13px; line-height:1.45; color:var(--muted); flex:1; }
+  .card .f { display:flex; gap:10px; align-items:center; font-size:10.5px; color:var(--muted); }
+  .tag { font-family:"Geist Mono", ui-monospace, monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; padding:2px 6px; border-radius:2px; background:var(--ink); color:var(--paper); }
+  .tag.none { background:transparent; color:var(--muted); border:1px dashed var(--rule); }
+  [hidden] { display:none !important; }
+  @media (max-width:800px) { body { grid-template-columns:1fr; grid-template-rows:40vh 1fr; } nav { border-right:0; border-bottom:1px solid var(--rule); } }
+</style>
+</head>
+<body>
+<nav id="nav">
+  <h1><a href="#">Kubernetes metrics debugging</a></h1>
+  <p class="hint mono">← / → browse a component · u goes up</p>
+</nav>
+<main>
+  <header>
+    <button id="prev" title="Previous chart in this component (←)">←</button>
+    <button id="next" title="Next chart in this component (→)">→</button>
+    <span class="crumbs" id="crumbs"></span>
+    <span class="pos mono" id="pos"></span>
+    <a class="btn" id="open" target="_blank">Open</a>
+  </header>
+  <div class="overview" id="overview"></div>
+  <iframe id="frame" title="Diagram" hidden></iframe>
+</main>
+<script>
+const ITEMS = [["kube-apiserver", "kube-apiserver-slow-requests", "Debugging slow API requests", "Splits apiserver request latency into APF queueing, admission webhooks, the authn/authz/audit filters and the handler.", 0], ["kube-apiserver", "kube-apiserver-storage", "Debugging slow handlers: storage, LIST, cache", "Locates handler latency in etcd round trips, expensive LISTs, watch cache freshness waits or response encoding.", 1], ["kube-apiserver", "kube-apiserver-etcd", "Debugging slow etcd or a growing etcd database", "Separates hot or large resources from a slow etcd server, then explains database growth by object count.", 1], ["kube-apiserver", "kube-apiserver-throttling", "Debugging 429 Too Many Requests", "Tells APF rejections from watch cache 429s, then finds the noisy flow, costly requests or an undersized priority level.", 1], ["kube-apiserver", "kube-apiserver-5xx", "Debugging 5xx errors and timeouts", "Routes 5xx responses by status code to aggregated APIs, request timeouts, etcd errors or fail-closed webhooks.", 2], ["kube-apiserver", "kube-apiserver-webhooks", "Debugging admission webhook failures and latency", "Separates webhook denials, failed calls, silent fail-open outages and slow webhooks, per webhook name.", 1], ["kube-apiserver", "kube-apiserver-watch", "Debugging dropped or lagging watches", "Checks terminated watchers, per-stage dispatch latency and watch cache re-initialization behind relisting informers.", 2], ["kube-apiserver", "kube-apiserver-memory", "Debugging apiserver memory growth", "Attributes apiserver memory to large LIST responses, open watches or the watch cache, and flags what stays unexplained.", 1], ["kube-controller-manager", "kube-controller-manager-slow-controller", "Debugging a controller that reacts late", "Splits a late reaction into queue backlog, failing syncs with backoff, informer lag, or a controller that chose to wait.", 3], ["kube-controller-manager", "kube-controller-manager-workqueue-backlog", "Debugging a workqueue backlog", "Decides whether a backlog comes from bursts, too few workers, client-side throttling, a slow apiserver, or controller CPU.", 2], ["kube-controller-manager", "kube-controller-manager-leader-election", "Debugging no controller acting at all", "Checks lease ownership, leader restarts and slow-path renewals before suspecting a controller that never started.", 3], ["kube-controller-manager", "kube-controller-manager-hpa-slow", "Debugging slow HPA reconciliation", "Splits a slow HPA reconcile into metric computation, API calls and the selector check, which has no metric.", 1], ["kube-controller-manager", "kube-controller-manager-hpa-not-scaling", "Debugging an HPA that does not scale", "Separates stale-cache skips, spec errors, failing metrics APIs and policy holds when an HPA leaves replicas unchanged.", 1], ["kube-controller-manager", "kube-controller-manager-node-eviction", "Debugging pods not evicted from a dead node", "Follows a dead node through zone disruption, the NoExecute taint and taint-based pod deletion.", 2], ["kube-controller-manager", "kube-controller-manager-garbage-collection", "Debugging stuck garbage collection", "Checks GC resource sync, requeued deletes and graph builder lag when dependents outlive their owner.", 2], ["kube-controller-manager", "kube-controller-manager-endpointslices", "Debugging stale EndpointSlices", "Separates stale-cache syncs, failing writes and service queue backlog from lag that sits after the controller.", 1], ["kube-scheduler", "kube-scheduler-pending-pods", "Debugging pods stuck Pending", "Uses the queue gauges and the per-plugin rejection gauge to tell gated, rejected, queued and never-queued pods apart.", 1], ["kube-scheduler", "kube-scheduler-unschedulable", "Debugging unschedulable pods", "Reads the rejecting plugin from scheduler_unschedulable_pods and checks whether pods only schedule after the periodic flush.", 1], ["kube-scheduler", "kube-scheduler-slow-scheduling", "Debugging slow scheduling or low throughput", "Splits scheduling attempt time into binding, filter and score extension points, then down to plugins and extenders.", 1], ["kube-scheduler", "kube-scheduler-not-scheduling", "Debugging a scheduler that schedules nothing", "Checks leadership, queue intake and attempt results when no pod gets bound.", 2], ["kube-scheduler", "kube-scheduler-preemption", "Debugging preemption that does not happen", "Follows a high-priority pending pod through preemption attempts, victim selection and victim eviction.", 2], ["kube-scheduler", "kube-scheduler-sli", "Debugging a slow pod scheduling SLI", "Splits end-to-end pod scheduling latency into retries, attempt time and time spent waiting in the active queue.", 1], ["kube-scheduler", "kube-scheduler-cache", "Debugging a stale scheduler cache", "Compares the scheduler cache with the apiserver and checks assumed pods and event handling for staleness.", 1], ["kubelet", "kubelet-pod-startup", "Debugging slow pod startup on the kubelet", "Splits slow pod startup into image pulls and init containers, volume mounts, CRI calls, and kubelet-internal delay.", 2], ["kubelet", "kubelet-volumes", "Debugging slow or failing volume mounts", "Separates waiting for attach, mount errors, recursive fsGroup ownership changes and slow CSI node calls.", 1], ["kubelet", "kubelet-pleg", "Debugging PLEG unhealthy or stale pod status", "Checks whether the PLEG relist is stalled by the runtime or the kubelet, drops events, or status writes lag behind.", 0], ["kubelet", "kubelet-evictions", "Debugging pod evictions and node pressure", "Uses the eviction signal label and the stats age to tell limit breaches, memory pressure and disk or PID pressure apart.", 2], ["kubelet", "kubelet-node-notready", "Debugging a NotReady node from the kubelet", "Walks from a NotReady node through API connectivity, runtime status and PLEG health to runtime or network readiness.", 2], ["kubelet", "kubelet-container-restarts", "Debugging container restarts and failing probes", "Separates OOM kills and liveness-probe kills, with probe timeouts, from containers that exit on their own.", 1], ["kubelet", "kubelet-stats", "Debugging missing or slow pod and node metrics", "Locates missing resource metrics in the kubelet's stats collection, its HTTP endpoint, CRI stats calls or cAdvisor.", 1], ["kube-proxy", "kube-proxy-slow-programming", "Debugging slow Service and endpoint updates", "Splits slow endpoint propagation into delay before the change, a stuck or slow sync loop, and upstream delay.", 2], ["kube-proxy", "kube-proxy-sync-stalled", "Debugging stalled rule syncs or healthz 503", "Separates a draining node, failing syncs, a proxier that never initialized, and a sync hung mid-run.", 1], ["kube-proxy", "kube-proxy-sync-failures", "Debugging failing rule syncs", "Reads the per-mode failure counters and marks the failure paths no counter covers.", 1], ["kube-proxy", "kube-proxy-sync-cost", "Debugging slow syncs and high kube-proxy CPU", "Checks sync frequency, forced full syncs and rule volume before profiling the process.", 2], ["kube-proxy", "kube-proxy-traffic-dropped", "Debugging Service traffic failing on a node", "Checks stale rules, Local traffic policy without local pods and Services without endpoints.", 2], ["kube-proxy", "kube-proxy-conntrack", "Debugging connection resets and stuck UDP flows", "Checks conntrack INVALID drops and the UDP conntrack cleanup before looking past kube-proxy.", 2]];  // [component, slug, title, desc, gapCount]
+const comps = [];
+for (const it of ITEMS) if (!comps.includes(it[0])) comps.push(it[0]);
+const byComp = Object.fromEntries(comps.map(c => [c, ITEMS.filter(it => it[0] === c)]));
+const short = t => t.replace(/^Debugging (.)/, (m, ch) => ch.toUpperCase());
+const esc = s => s.replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[ch]));
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const gapsOf = list => list.reduce((s, it) => s + it[4], 0);
+const stats = list => plural(list.length, "chart") + " · " + plural(gapsOf(list), "gap");
+
+const nav = document.getElementById("nav"), frame = document.getElementById("frame"), overview = document.getElementById("overview");
+const compLinks = {}, chartBoxes = {}, chartLinks = {};
+for (const c of comps) {
+  const a = document.createElement("a");
+  a.className = "comp"; a.href = "#" + c;
+  a.innerHTML = esc(c) + "<small>" + stats(byComp[c]) + "</small>";
+  nav.appendChild(a); compLinks[c] = a;
+  const box = document.createElement("div");
+  box.className = "charts"; box.hidden = true;
+  for (const [, slug, title] of byComp[c]) {
+    const l = document.createElement("a");
+    l.href = "#" + slug; l.textContent = short(title);
+    box.appendChild(l); chartLinks[slug] = l;
+  }
+  nav.appendChild(box); chartBoxes[c] = box;
+}
+
+function card(href, title, desc, foot, gaps) {
+  const tag = gaps ? '<span class="tag">' + plural(gaps, "gap") + "</span>" : '<span class="tag none">no gaps</span>';
+  return '<a class="card" href="' + href + '"><span class="t">' + esc(title) + '</span><span class="d">' + esc(desc) +
+    '</span><span class="f">' + tag + '<span class="mono">' + esc(foot) + "</span></span></a>";
+}
+
+let state = { comp: null, idx: -1 };  // idx -1 = overview
+function render() {
+  const { comp, idx } = state;
+  for (const c of comps) {
+    compLinks[c].classList.toggle("open", c === comp);
+    compLinks[c].classList.toggle("active", c === comp && idx < 0);
+    chartBoxes[c].hidden = c !== comp;
+  }
+  for (const l of Object.values(chartLinks)) l.classList.remove("active");
+  const list = comp ? byComp[comp] : [];
+  const crumbs = ['<a href="#">Components</a>'];
+  if (comp) crumbs.push(idx < 0 ? "<b>" + esc(comp) + "</b>" : '<a href="#' + comp + '">' + esc(comp) + "</a>");
+  if (idx >= 0) crumbs.push("<b>" + esc(short(list[idx][2])) + "</b>");
+  document.getElementById("crumbs").innerHTML = crumbs.join(" › ");
+  document.getElementById("pos").textContent = idx >= 0 ? (idx + 1) + " / " + list.length : "";
+  document.getElementById("prev").disabled = !comp || idx < 0;
+  document.getElementById("next").disabled = !comp || idx === list.length - 1;
+  const open = document.getElementById("open");
+  open.hidden = idx < 0;
+  if (idx >= 0) {
+    const slug = list[idx][1];
+    chartLinks[slug].classList.add("active");
+    open.href = slug + ".html";
+    if (!frame.src.endsWith("/" + slug + ".html")) frame.src = slug + ".html";
+    frame.hidden = false; overview.hidden = true;
+    return;
+  }
+  frame.hidden = true; overview.hidden = false; overview.scrollTop = 0;
+  if (comp) {
+    overview.innerHTML = "<h2>" + esc(comp) + '</h2><p class="sub mono">' + stats(list) + '</p><div class="cards">' +
+      list.map(([, slug, title, desc, gaps]) => card("#" + slug, short(title), desc, slug, gaps)).join("") + "</div>";
+  } else {
+    overview.innerHTML = '<h2>Components</h2><p class="sub mono">' + stats(ITEMS) + '</p><div class="cards">' +
+      comps.map(c => card("#" + c, c, byComp[c].map(it => short(it[2])).join(" · "), plural(byComp[c].length, "chart"), gapsOf(byComp[c]))).join("") +
+      "</div>";
+  }
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (comps.includes(h)) state = { comp: h, idx: -1 };
+  else {
+    const it = ITEMS.find(x => x[1] === h);
+    state = it ? { comp: it[0], idx: byComp[it[0]].indexOf(it) } : { comp: null, idx: -1 };
+  }
+  render();
+}
+function go(hash) { location.hash = hash; }
+function step(d) {
+  const { comp, idx } = state;
+  if (!comp) return;
+  const list = byComp[comp], j = idx + d;
+  if (j < 0) go(comp);
+  else if (j < list.length) go(list[j][1]);
+}
+window.addEventListener("hashchange", route);
+document.getElementById("prev").onclick = () => step(-1);
+document.getElementById("next").onclick = () => step(1);
+document.addEventListener("keydown", (ev) => {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (ev.key === "ArrowRight" || ev.key === "j") step(1);
+  if (ev.key === "ArrowLeft" || ev.key === "k") step(-1);
+  if (ev.key === "u" || ev.key === "Escape") go(state.idx >= 0 ? state.comp : "");
+});
+route();
+</script>
+</body>
+</html>
