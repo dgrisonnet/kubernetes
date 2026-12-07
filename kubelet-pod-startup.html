@@ -60,13 +60,11 @@
         <text x="220.0" y="242.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Time spent outside the SLI?</text>
         <text x="220.0" y="258.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubelet_pod_start_total_duration_seconds</text>
         <text x="220.0" y="272.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">≫ pod_start_sli_duration</text>
-        <rect x="440.0" y="208.0" width="280" height="80" rx="20" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1" stroke-dasharray="5,4"/>
+        <rect x="440.0" y="208.0" width="280" height="80" rx="20" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
         <text x="580.0" y="230.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Image pulls or init containers</text>
         <text x="580.0" y="246.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubelet_image_pull_duration_seconds high</text>
         <text x="580.0" y="260.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">→ runtime&#x27;s image-pull flowchart</text>
-        <text x="580.0" y="274.0" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">GAP: no init-container run time metric</text>
-        <rect x="460.0" y="202.0" width="72" height="12" rx="2" fill="#2d3142"/>
-        <text x="496.0" y="211.0" fill="#f5f5f5" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">METRIC GAP</text>
+        <text x="580.0" y="274.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">init: containerStatuses started/finishedAt</text>
         <polygon points="220.0,344.0 380.0,400.0 220.0,456.0 60.0,400.0" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="220.0" y="394.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Volumes slow to mount?</text>
         <text x="220.0" y="410.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">volume_operation_total_seconds</text>
@@ -82,13 +80,11 @@
         <text x="580.0" y="542.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Slow sandbox or container</text>
         <text x="580.0" y="558.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubelet_run_podsandbox_duration_seconds</text>
         <text x="580.0" y="572.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">→ runtime&#x27;s pod-startup flowchart</text>
-        <rect x="80.0" y="664.0" width="280" height="80" rx="20" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
+        <rect x="80.0" y="664.0" width="280" height="80" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
         <text x="220.0" y="686.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Kubelet-internal delay</text>
         <text x="220.0" y="702.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubelet_pod_worker_start_duration_seconds</text>
         <text x="220.0" y="716.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubelet_pod_status_sync_duration_seconds</text>
-        <text x="220.0" y="730.0" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">GAP: no per-stage syncPod duration</text>
-        <rect x="100.0" y="658.0" width="72" height="12" rx="2" fill="#2d3142"/>
-        <text x="136.0" y="667.0" fill="#f5f5f5" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">METRIC GAP</text>
+        <text x="220.0" y="730.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubelet tracing: syncPod span</text>
         <line x1="40" y1="800" x2="760" y2="800" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
         <text x="40" y="816" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND · SHAPE CARRIES TYPE</text>
         <rect x="40" y="832" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
@@ -99,8 +95,6 @@
         <text x="412" y="842" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Most common cause</text>
         <line x1="516" y1="840" x2="544" y2="840" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <text x="552" y="842" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Branch</text>
-        <rect x="608" y="832" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
-        <text x="640" y="842" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Metric gap (dashed + tag)</text>
         <text x="40" y="862" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">Latency means histogram_quantile(0.99, ...) over the _bucket series; every metric here is per node.</text>
         <text x="40" y="876" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">&quot;Runtime&#x27;s flowcharts&quot; are the container runtime&#x27;s own charts (e.g. CRI-O); start there for slow CRI calls.</text>
         <text x="40" y="890" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">The SLI clock starts at pod creation: rule out scheduler_pod_scheduling_sli_duration_seconds first.</text>

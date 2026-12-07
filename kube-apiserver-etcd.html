@@ -80,12 +80,10 @@
         <text x="580.0" y="542.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Object leak</text>
         <text x="580.0" y="558.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">find the growing resource</text>
         <text x="580.0" y="572.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Events, Leases, CRs: fix the creator</text>
-        <rect x="80.0" y="672.0" width="280" height="64" rx="20" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
+        <rect x="80.0" y="672.0" width="280" height="64" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
         <text x="220.0" y="694.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">History or fragmentation</text>
         <text x="220.0" y="710.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">compaction lag or free pages</text>
-        <text x="220.0" y="724.0" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">GAP: no in-use DB size in apiserver</text>
-        <rect x="100.0" y="666.0" width="72" height="12" rx="2" fill="#2d3142"/>
-        <text x="136.0" y="675.0" fill="#f5f5f5" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">METRIC GAP</text>
+        <text x="220.0" y="724.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">etcd_mvcc_db_total_size_in_use_in_bytes</text>
         <line x1="40" y1="800" x2="760" y2="800" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
         <text x="40" y="816" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND · SHAPE CARRIES TYPE</text>
         <rect x="40" y="832" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
@@ -96,8 +94,6 @@
         <text x="412" y="842" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Most common cause</text>
         <line x1="516" y1="840" x2="544" y2="840" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <text x="552" y="842" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Branch</text>
-        <rect x="608" y="832" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
-        <text x="640" y="842" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Metric gap (dashed + tag)</text>
         <text x="40" y="862" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">Latency means histogram_quantile(0.99, rate(..._bucket[5m])); split by the labels named in each node.</text>
         <text x="40" y="876" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">Names ending in _ continue on the next line.</text>
         <text x="40" y="890" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">apiserver_storage_size_bytes is the physically allocated file: it only shrinks after defrag.</text>

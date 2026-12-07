@@ -79,13 +79,11 @@
         <text x="580.0" y="542.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Real memory pressure</text>
         <text x="580.0" y="558.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pods without limits or overcommitted</text>
         <text x="580.0" y="572.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">raise system-reserved or set limits</text>
-        <rect x="80.0" y="512.0" width="280" height="80" rx="20" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
+        <rect x="80.0" y="512.0" width="280" height="80" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
         <text x="220.0" y="534.0" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Disk or PID pressure</text>
         <text x="220.0" y="550.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">kubelet_image_garbage_collected_total</text>
-        <text x="220.0" y="564.0" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">GAP: no bytes reclaimed or GC failure</text>
+        <text x="220.0" y="564.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ImageGCFailed event on the node</text>
         <text x="220.0" y="578.0" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">else logs, emptyDir, writable layers</text>
-        <rect x="100.0" y="506.0" width="72" height="12" rx="2" fill="#2d3142"/>
-        <text x="136.0" y="515.0" fill="#f5f5f5" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">METRIC GAP</text>
         <line x1="40" y1="648" x2="1120" y2="648" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
         <text x="40" y="664" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND · SHAPE CARRIES TYPE</text>
         <rect x="40" y="680" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
@@ -96,11 +94,9 @@
         <text x="412" y="690" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Most common cause</text>
         <line x1="516" y1="688" x2="544" y2="688" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
         <text x="552" y="690" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Branch</text>
-        <rect x="608" y="680" width="24" height="12" rx="6" fill="rgba(45,49,66,0.03)" stroke="#2d3142" stroke-width="1" stroke-dasharray="5,4"/>
-        <text x="640" y="690" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Metric gap (dashed + tag)</text>
         <text x="40" y="710" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">Latency means histogram_quantile(0.99, ...) over the _bucket series; every metric here is per node.</text>
         <text x="40" y="724" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">&quot;Runtime&#x27;s flowcharts&quot; are the container runtime&#x27;s own charts (e.g. CRI-O); start there for slow CRI calls.</text>
-        <text x="40" y="738" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">GAP: the kubelet exposes neither its eviction thresholds nor the signal values it observed.</text>
+        <text x="40" y="738" fill="#4f5d75" font-size="8.5" font-family="'Geist Mono', monospace">Thresholds: kubelet /configz; observed signal values: /stats/summary (memory.available, fs).</text>
       </svg>
     </div>
   </div>
